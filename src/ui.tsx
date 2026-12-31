@@ -18,9 +18,26 @@ import { patterns } from "./content";
 
 export const useDark = () => useStore((s) => s.mode === "dark");
 export function switchMode() {
-  const anchor = Array.from(document.querySelectorAll("section, footer"))
-    .reverse()
-    .find((el) => el.getBoundingClientRect().top <= innerHeight * 0.44);
+  changeMode();
+}
+function changeMode(local?: HTMLElement) {
+  const origin = (
+    local ?? document.querySelector(".mode")
+  )?.getBoundingClientRect();
+  if (origin)
+    document.documentElement.style.setProperty(
+      "--origin",
+      origin.left +
+        origin.width / 2 +
+        "px " +
+        (origin.top + origin.height / 2) +
+        "px",
+    );
+  const anchor =
+    local ??
+    Array.from(document.querySelectorAll("section, footer"))
+      .reverse()
+      .find((el) => el.getBoundingClientRect().top <= innerHeight * 0.44);
   const before = anchor?.getBoundingClientRect().top ?? 0;
   const update = () => {
     flushSync(() =>
@@ -149,7 +166,7 @@ export function Header() {
                   .filter(([k]) => !["addon", "target"].includes(k))
                   .map(([id, p]) => (
                     <a key={id} onClick={() => open("")} href={"#" + p.demo}>
-                      {p.name} <ArrowUpRight />
+                      {dark ? p.name : p.lightName} <ArrowUpRight />
                     </a>
                   ))}
                 <a href="#impact" onClick={() => open("")}>
@@ -187,19 +204,15 @@ export function Note({ id }: { id: keyof typeof patterns }) {
     <>
       <button
         className="note"
-        aria-label={"Explain " + p.name}
+        aria-label={"Explain " + (dark ? p.name : p.lightName)}
         onClick={() => toggle(true)}
       >
         <Plus size={16} />
       </button>
       {open && (
-        <Modal close={() => toggle(false)} title={p.name}>
-          <b>{dark ? "DARK" : "LIGHT"}</b>
-          <p>
-            {dark ? p.description : p.alternative} {p.why}
-          </p>
-          <b>{dark ? "LIGHT" : "DARK"}</b>
-          <p>{dark ? p.alternative : p.description}</p>
+        <Modal close={() => toggle(false)} title={dark ? p.name : p.lightName}>
+          <b>{dark ? "DARK" : "LIGHT"} · What to notice</b>
+          <p>{dark ? p.description + " " + p.why : p.alternative}</p>
           <button
             className="primary"
             onClick={() => {
@@ -241,17 +254,26 @@ export function Section({
   children: ReactNode;
   style?: string;
 }) {
+  const dark = useDark();
   return (
     <section id={id} className={"chapter " + style}>
       <div className="wrap layout">
         <div className="story">
           <h2>{title}</h2>
           <p>{copy}</p>
-          <Again id={id as keyof State} />
         </div>
         <div className="stage">
           <Note id={id} />
           {children}
+          <div className="demo-tools">
+            <button
+              className="compare"
+              onClick={(e) => changeMode(e.currentTarget)}
+            >
+              <ArrowLeftRight size={16} /> Try {dark ? "LIGHT" : "DARK"}
+            </button>
+            <Again id={id as keyof State} />
+          </div>
         </div>
       </div>
     </section>
@@ -393,8 +415,8 @@ export function Hero() {
                 </h3>
                 <p>
                   {dark
-                    ? "The bright button made one answer easier to spot."
-                    : "Both options had the same visual weight."}{" "}
+                    ? "A bright button can draw your eye to one answer first."
+                    : "Equal emphasis gives each answer a fair chance to be seen."}{" "}
                   No browser settings changed.
                 </p>
                 <Again id="hero" />

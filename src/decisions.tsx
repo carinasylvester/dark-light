@@ -115,7 +115,9 @@ export function ChoiceDemo() {
   return (
     <Section
       id="choice"
-      title="Two choices. One intended answer."
+      title={
+        dark ? "Two choices. One intended answer." : "Two choices. Your call."
+      }
       copy="Notice which answer you read first. Color, contrast and position can make one option feel like the natural next step."
       style="reverse"
     >
@@ -174,12 +176,16 @@ export function PricingDemo() {
   return (
     <Section
       id="pricing"
-      title="Some prices take longer to appear."
+      title={
+        dark
+          ? "Some prices take longer to appear."
+          : "What’s included in the price?"
+      }
       copy={
         <>
-          Try reserving a seat. The first price can anchor what feels
-          reasonable. Drip pricing adds mandatory fees later, making offers
-          harder to compare.
+          {dark
+            ? "What would you expect to pay for one seat? Keep that number in mind as you move through the reservation."
+            : "The seat costs $79 and the required fees add $16. You can see the minimum price before deciding on extras."}
           <br />
           <br />
           Protection and priority are always optional.
@@ -309,12 +315,18 @@ export function UrgencyDemo() {
   return (
     <Section
       id="urgency"
-      title="Why are you suddenly in a hurry?"
-      copy="Real deadlines can help you plan. A clock becomes misleading when the offer stays exactly the same after it runs out."
+      title={
+        dark ? "Why are you suddenly in a hurry?" : "How much time do you have?"
+      }
+      copy={
+        dark
+          ? "Look at the offer. Would you stop to check the price elsewhere?"
+          : "You’re deciding whether to reserve a seat. What do you need to know before you commit?"
+      }
       style="center"
     >
       <h3>{dark ? "Last chance · Only 2 seats left" : "Seats available"}</h3>
-      <div className="clock" role="timer">
+      <div className="clock" role={dark ? "timer" : undefined}>
         {dark
           ? new Date(u.seconds * 1000).toISOString().slice(14, 19)
           : "48 / 60"}
@@ -322,25 +334,35 @@ export function UrgencyDemo() {
       <p>
         {dark
           ? "16 people are viewing this offer. Reserve now!"
-          : "48 seats remaining at the same price. No deadline."}
+          : "The price stays the same. There’s no booking deadline."}
       </p>
-      {dark && (
-        <button className="muted" onClick={() => update({ paused: !u.paused })}>
-          {u.paused ? "Resume" : "Pause"} timer
+      <div className="insight-actions">
+        {dark && (
+          <button
+            className="muted"
+            onClick={() => update({ paused: !u.paused })}
+          >
+            {u.paused ? "Resume" : "Pause"} timer
+          </button>
+        )}
+        <button
+          className="outline"
+          aria-expanded={u.revealed}
+          onClick={() => update({ revealed: !u.revealed })}
+        >
+          <Eye size={17} />
+          {u.revealed
+            ? "Hide explanation"
+            : dark
+              ? "What’s really happening?"
+              : "Why show availability?"}
         </button>
-      )}
-      <button
-        className="outline"
-        aria-expanded={u.revealed}
-        onClick={() => update({ revealed: !u.revealed })}
-      >
-        <Eye size={17} />
-        {u.revealed ? "Hide explanation" : "What’s really happening?"}
-      </button>
+      </div>
       {u.revealed && (
         <Result>
-          The clock loops every two minutes. The viewer count is invented and
-          the simulation always has 48 seats free.
+          {dark
+            ? "The clock loops every two minutes. The viewer count is invented, and 48 seats are actually free. Nothing changes when time runs out."
+            : "You can see how many seats are left and whether waiting will cost you more. With 48 of 60 seats free and a fixed price, you have room to compare other options."}
         </Result>
       )}
     </Section>
@@ -378,7 +400,11 @@ export function PreferencesDemo() {
     <Section
       id="prefs"
       title="Sometimes, doing nothing is a decision."
-      copy="A default takes effect if you leave it alone. Try turning everything off. Does moving every switch to the left get you there?"
+      copy={
+        dark
+          ? "Try turning everything off. Does moving every switch to the left get you there?"
+          : "Choose exactly what you’d allow. The summary shows what each permission would enable."
+      }
       style="reverse"
     >
       <div className="settings">
@@ -478,7 +504,7 @@ export function MicrocopyDemo() {
       <blockquote key={i + String(dark)}>
         “{phrases[i][dark ? 0 : 1]}”
       </blockquote>
-      <p aria-live="polite">{phrases[i][2]}</p>
+      <p aria-live="polite">{phrases[i][dark ? 2 : 3]}</p>
     </Section>
   );
 }

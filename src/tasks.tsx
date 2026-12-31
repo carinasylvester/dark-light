@@ -77,7 +77,7 @@ export function CancellationDemo() {
   return (
     <Section
       id="cancel"
-      title="Easy in. Difficult out."
+      title={dark ? "Easy in. Difficult out." : "A clear way out."}
       copy="Start a simulated subscription, then cancel it. We count actions after signup, screens including the result, time in view and decisions beyond a simple request and confirmation."
     >
       <div className="panel" ref={ref}>
@@ -191,7 +191,11 @@ export function FormDemo() {
     <Section
       id="form"
       title="Bad design isn’t always intentional."
-      copy="A disappearing hint can derail a task without benefiting anyone. Try submitting an empty form, then switch modes. Use fictional details only."
+      copy={
+        dark
+          ? "Start typing and notice what disappears. Try submitting an empty form. Use fictional details only."
+          : "Try submitting an empty form. A useful error tells you what to fix and keeps your other answers intact. Use fictional details only."
+      }
     >
       <div className="panel">
         <h3>Request reading notes</h3>

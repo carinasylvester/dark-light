@@ -87,7 +87,12 @@ test("timer pauses and reveals mechanism", async ({ page: p }) => {
   await expect(clock).not.toHaveText(time);
   await flip(p);
   await expect(clock).toHaveText("48 / 60");
-  await btn(p, "urgency", "What’s really happening?");
+  await btn(p, "urgency", "Why show availability?");
+  await expect(p.locator("#urgency .result")).toContainText("fixed price");
+  await expect(p.locator("#urgency")).not.toContainText(
+    /clock|viewer count|timer/i,
+  );
+  await btn(p, "urgency", "Try DARK");
   await expect(p.locator("#urgency")).toContainText("loops every two minutes");
 });
 test("keyboard, annotations, reset, reduced motion", async ({ page: p }) => {
@@ -180,3 +185,32 @@ test("mixed mode cancellation does not count as a pure run", async ({
   await btn(p, "cancel", "Confirm cancellation");
   await expect(p.locator("#cancel")).toContainText("Last attempt · mixed");
 });
+for (const width of [375, 1280])
+  test(
+    "persistent controls and first-time LIGHT reading at " + width,
+    async ({ page: p }) => {
+      await p.setViewportSize({ width, height: 780 });
+      await flip(p);
+      for (const id of ["cookies", "urgency", "words", "news", "impact"]) {
+        await p.locator("#" + id).evaluate((el) => el.scrollIntoView());
+        await expect(p.locator(".mode")).toBeInViewport({ ratio: 1 });
+        expect((await p.locator("header").boundingBox())?.y).toBe(0);
+      }
+      await btn(p, "words", "Protection");
+      await expect(p.locator("#words")).not.toContainText(
+        /first version|second|dangerous/,
+      );
+      await btn(p, "urgency", "Why show availability?");
+      const link = p.locator("#urgency .compare");
+      await link.evaluate((el) => el.scrollIntoView({ block: "center" }));
+      const before = await link.boundingBox();
+      await link.click();
+      expect(Math.abs((await link.boundingBox())!.y - before!.y)).toBeLessThan(
+        2,
+      );
+      await expect(p.locator("#urgency .result")).toContainText("clock loops");
+      await flip(p);
+      await expect(p.locator("#urgency .result")).toContainText("fixed price");
+      await expect(p.locator("#urgency .result")).toBeInViewport();
+    },
+  );
