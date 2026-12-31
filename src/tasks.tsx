@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ArrowRight, Check, Download, Mail, UserRound } from "lucide-react";
 import { Result, Section, Note, useDark, Toggle } from "./ui";
-import { advance, contrast, set, useStore, type Score } from "./store";
+import { record, advance, contrast, set, useStore, type Score } from "./store";
 
 function useActiveTime(step: number) {
   const ref = useRef<HTMLDivElement>(null),
@@ -47,6 +47,16 @@ export function CancellationDemo() {
       c.step === 0
         ? { clicks: 0, screens: 1, extra: 0, ms: 0 }
         : advance(c.score, ms.current, extra);
+    if (next === 6 && origin !== "mixed")
+      record("cancel", {
+        actions: score.clicks,
+        decision: score.clicks + " actions",
+        insight: score.extra
+          ? "You encountered " +
+            score.extra +
+            " extra decisions on the way out."
+          : "You only had to request and confirm cancellation.",
+      });
     set({
       cancel: {
         step: next,
@@ -90,8 +100,9 @@ export function CancellationDemo() {
             <Stats score={c.score} />
             {d && light ? (
               <>
-                <b>DARK vs LIGHT</b>
+                <b>DARK</b>
                 <Stats score={d} />
+                <b>LIGHT</b>
                 <Stats score={light} />
                 <small>
                   Difference · {d.clicks - light.clicks} actions (DARK minus
@@ -183,6 +194,11 @@ export function FormDemo() {
   }
   function submit() {
     const errors = active.filter((k) => error(k));
+    record("form", {
+      insight: dark
+        ? "Instructions disappear as soon as you type. “Invalid value” gives no clue about the expected format."
+        : "Persistent labels keep each field identifiable while you correct it.",
+    });
     update({ errors, step: errors.length ? 0 : dark && f.step === 0 ? 1 : 2 });
     if (errors.length)
       document.getElementById("field" + fields.indexOf(errors[0]))?.focus();
@@ -308,7 +324,10 @@ export function AccessibilityDemo() {
             className={dark ? "tiny" : ""}
             aria-label="Download sample notes (simulation)"
             aria-pressed={a.hit}
-            onClick={() => set({ access: { ...a, hit: !a.hit } })}
+            onClick={() => {
+              record("access", { insight: "" });
+              set({ access: { ...a, hit: !a.hit } });
+            }}
           >
             <Download size={dark ? 14 : 20} />
             {!dark && "Download"}
@@ -326,7 +345,10 @@ export function AccessibilityDemo() {
             min="0"
             max="255"
             value={gray}
-            onChange={(e) => set({ access: { ...a, gray: +e.target.value } })}
+            onChange={(e) => {
+              record("access", { insight: "" });
+              set({ access: { ...a, gray: +e.target.value } });
+            }}
           />
         </label>
         <p role="status">
@@ -344,6 +366,19 @@ export function NewsletterDemo() {
     n = useStore((s) => s.news),
     extra = n.extra ?? dark;
   function decide(accepted: boolean) {
+    record("news", {
+      decision: accepted
+        ? extra
+          ? "Essays and invitations"
+          : "Essays only"
+        : "Declined",
+      insight:
+        accepted && extra && n.extra === null
+          ? "Weekly invitations came with the preselected option."
+          : dark
+            ? "The refusal asks you to describe yourself as falling behind."
+            : "You can choose the monthly essays independently of weekly invitations.",
+    });
     set({ news: { accepted, extra: accepted && extra } });
   }
   return (

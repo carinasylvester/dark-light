@@ -53,3 +53,11 @@ Zustand keeps everything in memory until refresh or reset. No browser permission
 Add initial state in src/store.ts and a matching registry key in src/content.ts. Build a React component with Section, useDark and Note. Keep automatic defaults derived and save explicit choices separately. Mount it in src/main.tsx. Give the section a unique fragment and add tests covering switching, reset, keyboard access and any calculations. Only summarize values measured during the current visit.
 
 Sources are linked in the page under **Learn more**. The examples illustrate design consequences and do not establish legal violations.
+
+## Discovery and takeaways
+
+Explore links directly to all sixteen examples, the results and the checklist. The thin line below the header shows scroll position. The fixed switch preserves the current task. The local Try button starts a fresh attempt for a finished task, keeping previous results. During unfinished tasks the local switch preserves work. Reset clears the example's history. Optional annotations explain the current mode.
+
+Each example records a short local outcome on a meaningful interaction. Comparing requires interacting in both modes. The decision count uses the most recent committed choice per example per mode. Exploring wording, reading an explanation, changing contrast, and practicing form or password validation do not count as decisions. Mixed cancellation runs remain separate. Saved permissions and reservation extras distinguish untouched defaults from explicit selections. The checklist is available as text or through the browser print dialog.
+
+The five everyday interactions are in src/everyday.tsx. Add new topics and comparison text to src/content.ts, add a state entry and replay policy in src/store.ts, and call record on a meaningful action. Never write personal details or entered form text into the outcome log.

@@ -8,7 +8,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { Section, Result, Toggle, useDark, Note } from "./ui";
-import { defaults, price, useStore, set } from "./store";
+import { record, defaults, price, useStore, set } from "./store";
 import { phrases } from "./content";
 
 export function ConsentDemo() {
@@ -23,6 +23,25 @@ export function ConsentDemo() {
   const act = (patch: Partial<typeof c>) =>
     set({ cookies: { ...c, count: c.count + 1, ...patch } });
   function save(values: boolean[]) {
+    const n = values.filter(Boolean).length;
+    const freshDecline = dark ? labels.length + 2 : 1;
+    record("cookies", {
+      decision: n + " of 3 allowed",
+      actions: c.count + 1,
+      insight:
+        n === 3 && c.count === 0
+          ? dark
+            ? "That took one tap. Starting from the original settings, declining all three would take " +
+              freshDecline +
+              " taps."
+            : "That took one tap. Declining would take one too."
+          : n === 0
+            ? "You declined in " +
+              (c.count + 1) +
+              (c.count ? " actions." : " action.") +
+              " Accepting all takes one."
+            : "Check which optional uses remain enabled. You can review them any time.",
+    });
     act({
       step: 2,
       values: Object.fromEntries(labels.map((k, i) => [k, values[i]])),
@@ -35,11 +54,8 @@ export function ConsentDemo() {
       title="Before you continue."
       copy={
         <>
-          DARK steers you toward a particular answer. LIGHT lets you decide. The
-          colors just mark the two approaches.
-          <br />
-          <br />
-          Try declining optional cookies. How many taps does it take?
+          Choose which cookies you’d allow on this page. How much effort does it
+          take to say no?
         </>
       }
       style="wide"
@@ -55,7 +71,6 @@ export function ConsentDemo() {
           <>
             <Result>
               {c.result} in {c.count} {c.count === 1 ? "action" : "actions"}.
-              Accepting all takes one.
             </Result>
             <button
               className="outline"
@@ -118,7 +133,7 @@ export function ChoiceDemo() {
       title={
         dark ? "Two choices. One intended answer." : "Two choices. Your call."
       }
-      copy="Notice which answer you read first. Color, contrast and position can make one option feel like the natural next step."
+      copy="Choose how you’d like to discover the next article. Which answer caught your eye first?"
       style="reverse"
     >
       <div className="panel">
@@ -137,7 +152,15 @@ export function ChoiceDemo() {
               key={i}
               aria-pressed={current === v}
               className={i ? "secondary" : "primary"}
-              onClick={() => set({ choice: v })}
+              onClick={() => {
+                record("choice", {
+                  decision: v ? "Use history" : "Generic list",
+                  insight: dark
+                    ? "Personalization was selected before you answered. The larger button reinforces that starting point."
+                    : "Each answer spells out what happens to your history, and neither starts selected.",
+                });
+                set({ choice: v });
+              }}
             >
               {current === v ? "✓ " : ""}
               {dark
@@ -276,9 +299,31 @@ export function PricingDemo() {
               )}
               <button
                 className="primary grow"
-                onClick={() =>
-                  update({ step: step + 1, paid: step === 2 ? total : null })
-                }
+                onClick={() => {
+                  if (step === 2) {
+                    const untouched = options.reduce(
+                      (sum, key, i) =>
+                        sum +
+                        (values[i] && p.values[key] === undefined
+                          ? i
+                            ? 15
+                            : 9
+                          : 0),
+                      0,
+                    );
+                    record("pricing", {
+                      decision: "$" + total + " total",
+                      extra: total - 95,
+                      defaults: untouched,
+                      insight: untouched
+                        ? "$" +
+                          untouched +
+                          " came from extras you left preselected."
+                        : "No automatic extras were left in your total.",
+                    });
+                  }
+                  update({ step: step + 1, paid: step === 2 ? total : null });
+                }}
               >
                 {
                   [
@@ -348,7 +393,10 @@ export function UrgencyDemo() {
         <button
           className="outline"
           aria-expanded={u.revealed}
-          onClick={() => update({ revealed: !u.revealed })}
+          onClick={() => {
+            if (!u.revealed) record("urgency", { insight: "" });
+            update({ revealed: !u.revealed });
+          }}
         >
           <Eye size={17} />
           {u.revealed
@@ -459,7 +507,18 @@ export function PreferencesDemo() {
         <div className="row">
           <button
             className="primary"
-            onClick={() =>
+            onClick={() => {
+              const count = permissions.filter(
+                (k, i) => states[i] && p.values[k] === undefined,
+              ).length;
+              record("prefs", {
+                decision: allowed.length + " of 6 permissions",
+                defaults: count,
+                insight: count
+                  ? count +
+                    " of the permissions you saved were on by default and left untouched."
+                  : "No untouched permissions were enabled.",
+              });
               set({
                 prefs: {
                   values: Object.fromEntries(
@@ -468,8 +527,8 @@ export function PreferencesDemo() {
                   saved:
                     allowed.length + " permissions saved in this simulation.",
                 },
-              })
-            }
+              });
+            }}
           >
             {dark ? "Continue" : "Save choices"}
           </button>
@@ -495,7 +554,10 @@ export function MicrocopyDemo() {
           <button
             key={s}
             aria-pressed={n === i}
-            onClick={() => set({ words: n })}
+            onClick={() => {
+              record("words", { insight: "" });
+              set({ words: n });
+            }}
           >
             {s}
           </button>

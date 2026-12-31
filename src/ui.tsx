@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import {
+  Menu,
   Moon,
   Sun,
   RotateCcw,
@@ -13,14 +14,23 @@ import {
   ArrowLeftRight,
   Check,
 } from "lucide-react";
-import { initial, set, useStore, reset, type State } from "./store";
-import { patterns } from "./content";
+import {
+  initial,
+  set,
+  useStore,
+  reset,
+  replay,
+  record,
+  latest,
+  type State,
+} from "./store";
+import { patterns, topics, comparisons, type Topic } from "./content";
 
 export const useDark = () => useStore((s) => s.mode === "dark");
 export function switchMode() {
   changeMode();
 }
-function changeMode(local?: HTMLElement) {
+function changeMode(local?: HTMLElement, id?: Topic) {
   const origin = (
     local ?? document.querySelector(".mode")
   )?.getBoundingClientRect();
@@ -34,26 +44,78 @@ function changeMode(local?: HTMLElement) {
         "px",
     );
   const anchor =
-    local ??
+    (id === "hero" ? local?.closest("section") : local) ??
     Array.from(document.querySelectorAll("section, footer"))
       .reverse()
       .find((el) => el.getBoundingClientRect().top <= innerHeight * 0.44);
+  // Snapshot only demo content. Theme colors change everywhere, but only
+  // controls with changed wording, emphasis or state should draw attention.
+  const root = local?.closest("section") ?? anchor;
+  const selector =
+    ".buttons button,.bill div,.receipt label,.number,.setting,.sample,.clock,blockquote,.stage form label,.stage .primary,.stage .exit,.stage .terms,.rules,.stage .secondary,.stage .result,.stage .fine,.message h3,.stage .link:not(.retry),.prompt h3,.prompt p";
+  const signature = (el: Element) => {
+    const input = el.querySelector("input");
+    const style = getComputedStyle(el);
+    return [
+      el.textContent,
+      el.className,
+      el.getAttribute("aria-checked"),
+      el.getAttribute("aria-pressed"),
+      input?.checked,
+      input?.placeholder,
+      style.fontSize,
+      style.fontWeight,
+      Math.round(el.getBoundingClientRect().width),
+    ].join("|");
+  };
+  const snapshot = new Map<Element, string>();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    root
+      ?.querySelectorAll(selector)
+      .forEach((el) => snapshot.set(el, signature(el)));
   const before = anchor?.getBoundingClientRect().top ?? 0;
   const update = () => {
     flushSync(() =>
       set((s) => ({
         mode: s.mode === "dark" ? "light" : "dark",
         switches: s.switches + 1,
+        ...(id ? replay(id, s) : {}),
       })),
     );
     if (anchor) scrollBy(0, anchor.getBoundingClientRect().top - before);
+  };
+  const highlight = () => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!root) return;
+    for (const item of root.querySelectorAll(selector)) {
+      if (snapshot.get(item) === signature(item)) continue;
+      const r = item.getBoundingClientRect();
+      if (r.bottom < 90 || r.top > innerHeight) continue;
+      item.animate(
+        [
+          { outline: "2px solid transparent", outlineOffset: "2px" },
+          {
+            outline:
+              "2px solid " +
+              (root.id === "words" ? "var(--contrast)" : "var(--accent)"),
+            outlineOffset: "4px",
+            offset: 0.24,
+          },
+          { outline: "2px solid transparent", outlineOffset: "7px" },
+        ],
+        { duration: 970, easing: "ease-out" },
+      );
+    }
   };
   if (
     document.startViewTransition &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   )
-    document.startViewTransition(update);
-  else update();
+    document.startViewTransition(update).finished.then(highlight);
+  else {
+    update();
+    highlight();
+  }
 }
 export function Logo() {
   return (
@@ -99,6 +161,30 @@ function Modal({
     </dialog>
   );
 }
+function Progress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sync = () => {
+      const range = document.documentElement.scrollHeight - innerHeight;
+      if (ref.current)
+        ref.current.style.transform =
+          "scaleX(" +
+          Math.max(0, Math.min(1, scrollY / Math.max(1, range))) +
+          ")";
+    };
+    const observer = new ResizeObserver(sync);
+    observer.observe(document.body);
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+  return <div aria-hidden="true" ref={ref} className="reading-progress" />;
+}
 export function Header() {
   const dark = useDark(),
     explain = useStore((s) => s.explain);
@@ -123,10 +209,22 @@ export function Header() {
             onClick={switchMode}
           >
             <span>
-              <Moon size={17} fill="currentColor" /> DARK
+              <Moon size={17} fill="currentColor" />{" "}
+              <strong>
+                DARK
+                <small>
+                  <i>Designed to </i>influence
+                </small>
+              </strong>
             </span>
             <span>
-              <Sun size={19} /> LIGHT
+              <Sun size={19} />{" "}
+              <strong>
+                LIGHT
+                <small>
+                  <i>Designed to </i>respect
+                </small>
+              </strong>
             </span>
           </button>
           <div className="tools">
@@ -137,7 +235,13 @@ export function Header() {
               <i className="toggle" />
               Explain changes
             </button>
-            <button onClick={() => open("About DARK/LIGHT")}>About</button>
+            <button aria-haspopup="dialog" onClick={() => open("Explore")}>
+              <Menu size={17} />
+              Explore
+            </button>
+            <button className="about" onClick={() => open("About DARK/LIGHT")}>
+              About
+            </button>
             <button
               title="Reset session"
               aria-label="Reset session"
@@ -147,10 +251,45 @@ export function Header() {
             </button>
           </div>
         </nav>
+        <Progress />
       </header>
       {modal && (
         <Modal title={modal} close={() => open("")}>
-          {modal.startsWith("About") ? (
+          {modal === "Explore" ? (
+            <>
+              <div className="explore">
+                {Object.entries(topics).map(([k, name]) => (
+                  <a
+                    key={k}
+                    href={"#" + patterns[k as Topic].demo}
+                    onClick={() => open("")}
+                  >
+                    {name}
+                    <ArrowUpRight size={16} />
+                  </a>
+                ))}
+                <a href="#impact" onClick={() => open("")}>
+                  Your results
+                  <ArrowUpRight size={16} />
+                </a>
+                <a
+                  href="#checklist"
+                  onClick={() => {
+                    document
+                      .querySelector("details#checklist")
+                      ?.setAttribute("open", "");
+                    open("");
+                  }}
+                >
+                  Takeaway checklist
+                  <ArrowUpRight size={16} />
+                </a>
+              </div>
+              <button className="link" onClick={() => open("About DARK/LIGHT")}>
+                About DARK/LIGHT
+              </button>
+            </>
+          ) : modal.startsWith("About") ? (
             <>
               <p>
                 DARK uses pressure and friction. LIGHT gives you a clear choice.
@@ -241,6 +380,63 @@ export function Again({ id }: { id: keyof State }) {
     </button>
   );
 }
+export function Discovery({ id }: { id: Topic }) {
+  const log = useStore((s) => s.history[id]),
+    mode = useStore((s) => s.mode);
+  if (!log) return null;
+  const both = log.dark && log.light;
+  const outcome = log[mode];
+  if (!outcome && !both) return null;
+  if (!both && !outcome?.insight) return null;
+  return (
+    <aside className="discovery" role="status">
+      {(!both || ["prompts", "pricing", "prefs", "trial"].includes(id)) &&
+        outcome?.insight && <p>{outcome.insight}</p>}
+      {both && (
+        <>
+          <strong>
+            <ArrowLeftRight size={15} /> What changed
+          </strong>
+          <p>{comparisons[id]}</p>
+          {log.dark?.decision && log.light?.decision && (
+            <small>
+              DARK · {log.dark.decision}
+              {log.dark.actions && id !== "cancel"
+                ? " · " +
+                  log.dark.actions +
+                  (log.dark.actions === 1 ? " action" : " actions")
+                : ""}
+              <br />
+              LIGHT · {log.light.decision}
+              {log.light.actions && id !== "cancel"
+                ? " · " +
+                  log.light.actions +
+                  (log.light.actions === 1 ? " action" : " actions")
+                : ""}
+            </small>
+          )}
+        </>
+      )}
+    </aside>
+  );
+}
+function RetryCurrent({ id }: { id: Topic }) {
+  const mode = useStore((s) => s.mode);
+  const retry = useStore(
+    (s) =>
+      s.history[id]?.last &&
+      s.history[id].last !== s.mode &&
+      Object.keys(replay(id, s)).length > 0 &&
+      s[id] !== null,
+  );
+  if (!retry) return null;
+  return (
+    <button className="link retry" onClick={() => set((s) => replay(id, s))}>
+      <RotateCcw size={15} />
+      Replay in {mode.toUpperCase()}
+    </button>
+  );
+}
 export function Section({
   id,
   title,
@@ -248,7 +444,7 @@ export function Section({
   children,
   style = "",
 }: {
-  id: keyof typeof patterns;
+  id: Topic;
   title: string;
   copy: ReactNode;
   children: ReactNode;
@@ -265,10 +461,12 @@ export function Section({
         <div className="stage">
           <Note id={id} />
           {children}
+          <RetryCurrent id={id} />
+          <Discovery id={id} />
           <div className="demo-tools">
             <button
               className="compare"
-              onClick={(e) => changeMode(e.currentTarget)}
+              onClick={(e) => changeMode(e.currentTarget, id)}
             >
               <ArrowLeftRight size={16} /> Try {dark ? "LIGHT" : "DARK"}
             </button>
@@ -357,7 +555,17 @@ export function Sculpture() {
 }
 export function Hero() {
   const dark = useDark(),
-    value = useStore((s) => s.hero);
+    value = useStore((s) => s.hero),
+    log = useStore((s) => s.history.hero);
+  function choose(value: boolean) {
+    record("hero", {
+      decision: value ? "Allowed" : "Declined",
+      insight: dark
+        ? "The bright button draws your eye to one answer."
+        : "Both answers get equal emphasis.",
+    });
+    set({ hero: value });
+  }
   return (
     <section id="intro">
       <div className="wrap hero">
@@ -394,16 +602,10 @@ export function Hero() {
                     : "Get a browser alert when a new design example is published."}
                 </p>
                 <div className="buttons">
-                  <button
-                    className="primary"
-                    onClick={() => set({ hero: true })}
-                  >
+                  <button className="primary" onClick={() => choose(true)}>
                     {dark ? "Allow notifications" : "Allow"}
                   </button>
-                  <button
-                    className="secondary"
-                    onClick={() => set({ hero: false })}
-                  >
+                  <button className="secondary" onClick={() => choose(false)}>
                     {dark ? "No thanks, I’ll miss out" : "Don’t allow"}
                   </button>
                 </div>
@@ -414,11 +616,18 @@ export function Hero() {
                   Notifications {value ? "allowed" : "declined"}
                 </h3>
                 <p>
-                  {dark
-                    ? "A bright button can draw your eye to one answer first."
-                    : "Equal emphasis gives each answer a fair chance to be seen."}{" "}
+                  {log?.dark && log?.light
+                    ? comparisons.hero
+                    : latest(log)?.insight}{" "}
                   No browser settings changed.
                 </p>
+                <RetryCurrent id="hero" />
+                <button
+                  className="link"
+                  onClick={(e) => changeMode(e.currentTarget, "hero")}
+                >
+                  Try {dark ? "LIGHT" : "DARK"} <ArrowRight size={15} />
+                </button>{" "}
                 <Again id="hero" />
               </>
             )}

@@ -1343,3 +1343,499 @@ header a:focus-visible {
     }
   }
 }
+/* Persistent navigation */
+.reading-progress {
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+.mode strong {
+  font-weight: 650;
+  text-align: left;
+}
+.mode strong small {
+  display: block;
+  font-size: 10.5px;
+  letter-spacing: -0.01em;
+  color: inherit;
+  line-height: 1.3;
+  margin-top: 1px;
+}
+.mode span {
+  width: 155px;
+  height: 49px;
+}
+.tools {
+  gap: 20px;
+}
+.explore {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+}
+.explore a {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  font-size: 15px;
+}
+dialog:has(.explore) {
+  width: min(94vw, 630px);
+}
+dialog:has(.explore) article {
+  gap: 13px;
+}
+@media (max-width: 1190px) {
+  .tools .about {
+    display: none;
+  }
+  .tools {
+    gap: 14px;
+  }
+  .mode span {
+    width: 144px;
+  }
+  .mode strong small {
+    font-size: 10px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  nav {
+    width: 94%;
+  }
+  .mode {
+    left: 44%;
+  }
+  .mode span {
+    width: 120px;
+    gap: 4px;
+  }
+  .mode strong small {
+    font-size: 9px;
+  }
+  .tools {
+    gap: 11px;
+    font-size: 12px;
+  }
+  .tools button {
+    gap: 5px;
+  }
+  .tools button:last-child {
+    width: 24px;
+  }
+}
+@media (max-width: 760px) {
+  .mode span {
+    width: 94px;
+    height: 40px;
+    gap: 4px;
+    padding-bottom: 11px;
+  }
+  .mode strong small {
+    position: absolute;
+    bottom: 3px;
+    left: 0;
+    width: 100%;
+    font-size: 9px;
+    text-align: center;
+  }
+  .mode span svg {
+    width: 14px;
+  }
+  nav {
+    width: 94%;
+  }
+  .tools {
+    gap: 16px;
+  }
+  .tools button:last-child {
+    width: 32px;
+  }
+  dialog:has(.explore) {
+    width: 100%;
+  }
+  .explore {
+    gap: 0 15px;
+  }
+  .explore a {
+    font-size: 13px;
+  }
+  .explore svg {
+    display: none;
+  }
+}
+@media (max-width: 370px) {
+  nav .logo {
+    font-size: 14px;
+  }
+  .mode span {
+    width: 87px;
+  }
+  .mode strong small {
+    font-size: 8px;
+  }
+  .tools {
+    gap: 8px;
+  }
+}
+.discovery {
+  display: grid;
+  gap: 8px;
+  border-left: 2px solid var(--accent);
+  padding: 3px 0 3px 18px;
+  margin: 24px auto 0;
+  text-align: left;
+  max-width: 54ch;
+  animation: enter 0.3s;
+}
+.discovery strong {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+}
+.discovery p,
+.settings + .discovery p {
+  font-size: 16px;
+  line-height: 1.5;
+}
+.discovery p + strong {
+  margin-top: 10px;
+}
+.quote .discovery {
+  margin-left: 0;
+  border-color: currentColor;
+}
+.quote .discovery strong,
+.quote .discovery small {
+  color: inherit;
+}
+.prompt .link {
+  font-size: 0.9em;
+  margin-right: 15px;
+}
+.file,
+.offer,
+.message,
+.builder,
+.mail {
+  padding: clamp(24px, 3vw, 50px);
+  display: grid;
+  gap: 18px;
+}
+.file,
+.message,
+.mail {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  box-shadow: 0 16px 45px #0001;
+}
+.file {
+  text-align: center;
+  border-radius: 7px 42px 7px 7px;
+  justify-items: center;
+  max-width: 510px;
+  margin: auto;
+}
+.file > svg {
+  color: var(--accent);
+}
+.file h3 + small {
+  margin-top: -12px;
+}
+.file .primary,
+.promo {
+  width: 100%;
+}
+.promo {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 9px;
+}
+.exit.muted,
+.fine .exit {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 14px;
+}
+.offer,
+.builder {
+  border-block: 1px solid var(--line);
+  padding-inline: 0;
+}
+.offer .number {
+  color: var(--accent);
+}
+.offer .number small {
+  letter-spacing: -0.015em;
+  font-size: 16px;
+  font-weight: 500;
+}
+.offer .terms,
+.message p,
+.mail p,
+.builder p {
+  font-size: 17px;
+}
+.dark .offer small.terms {
+  font-size: 14px;
+}
+.message {
+  border-radius: 32px;
+  text-align: center;
+  margin: auto;
+  max-width: 480px;
+}
+.message .bell {
+  margin-bottom: 0;
+}
+.composition {
+  background: var(--panel);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  padding: 20px;
+  letter-spacing: 0.01em;
+  font-size: 19px;
+}
+.pieces {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pieces button {
+  flex: 1;
+  padding: 12px;
+}
+.pieces [aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--contrast);
+}
+.rules div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.9;
+}
+.rules svg,
+.builder [role="alert"] {
+  color: var(--accent);
+}
+.mail {
+  border-radius: 4px;
+}
+.mail .row {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+.mail .row svg {
+  color: var(--accent);
+}
+.mail h3 {
+  font:
+    italic clamp(40px, 3.5vw, 66px)/1.1 Instrument,
+    serif;
+}
+.fine {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.basis {
+  margin-top: 30px;
+  max-width: 53ch;
+}
+.impact:empty {
+  display: none;
+}
+.decisions {
+  margin: 36px 0;
+}
+.decisions > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 15px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.decisions span {
+  color: var(--muted);
+}
+.takeaway {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 28px 7%;
+  margin: 36px 0;
+}
+.takeaway strong {
+  font-size: 20px;
+}
+.takeaway p {
+  font-size: 17px;
+  padding: 6px 0;
+}
+#checklist .actions {
+  padding-bottom: 28px;
+}
+#checklist a.primary {
+  justify-content: center;
+  padding: 12px 18px;
+}
+#checklist + details {
+  margin-top: 0;
+  border-top: 0;
+}
+#checklist summary {
+  gap: 18px;
+}
+#checklist[open] summary svg {
+  transform: rotate(45deg);
+}
+@media (max-width: 760px) {
+  .decisions > div,
+  .takeaway {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .decisions span:empty {
+    display: none;
+  }
+  .takeaway {
+    gap: 18px;
+  }
+  .pieces button {
+    padding: 10px;
+  }
+  .pieces {
+    gap: 6px;
+  }
+}
+@media print {
+  @page {
+    margin: 18mm;
+  }
+  body,
+  #root > div {
+    background: white !important;
+    color: black !important;
+    padding: 0 !important;
+    overflow: visible;
+  }
+  header,
+  .skip,
+  footer.row,
+  section:not(#impact),
+  #impact .wrap > *:not(#checklist),
+  #checklist svg,
+  #checklist .actions {
+    display: none !important;
+  }
+  #impact,
+  #checklist,
+  #checklist .takeaway {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  #impact .wrap {
+    width: 100%;
+  }
+  #checklist:before {
+    content: "DARK/LIGHT";
+    font-weight: 750;
+  }
+  #checklist summary {
+    font-size: 26pt;
+    padding: 16pt 0;
+  }
+  #checklist .takeaway {
+    display: block;
+  }
+  .takeaway div {
+    break-inside: avoid;
+    margin: 8pt 0;
+  }
+  .takeaway strong {
+    font-size: 13pt;
+  }
+  .takeaway p {
+    font-size: 11pt;
+    color: #333;
+    padding: 2pt 0;
+  }
+}
+.mode i {
+  font-style: normal;
+}
+@media (max-width: 760px) {
+  .mode strong small i {
+    display: none;
+  }
+  .mode strong small {
+    font-size: 10px;
+    text-transform: capitalize;
+  }
+}
+.retry {
+  display: flex;
+  margin: 12px auto 0;
+  font-size: 14px;
+}
+.mail .excerpt {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+.mail .excerpt summary {
+  font-size: 16px;
+  justify-content: center;
+  background: var(--accent);
+  color: var(--contrast);
+  border-radius: 10px;
+}
+.mail .excerpt summary::-webkit-details-marker {
+  display: none;
+}
+@media (max-width: 350px) {
+  .mode span {
+    width: 79px;
+  }
+  .tools {
+    font-size: 11px;
+  }
+}
+@media print {
+  #checklist:before {
+    letter-spacing: -0.04em;
+    font-size: 14pt;
+    border-bottom: 2pt solid #116a5c;
+    display: block;
+    padding-bottom: 10pt;
+  }
+  #checklist summary {
+    letter-spacing: -0.055em;
+    font-size: 29pt;
+  }
+  .takeaway div {
+    position: relative;
+    padding: 9pt 0 6pt 24pt;
+    border-top: 1px solid #ccc;
+    margin: 0;
+  }
+  .takeaway div:before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 11pt;
+    width: 11pt;
+    height: 11pt;
+    border: 1.2pt solid #116a5c;
+    border-radius: 2pt;
+  }
+}

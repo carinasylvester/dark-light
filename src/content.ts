@@ -37,6 +37,48 @@ function pattern(
   };
 }
 export const patterns = {
+  unsubscribe: pattern(
+    "unsubscribe",
+    "Buried exit",
+    "Visible unsubscribe",
+    "The exit sits among unrelated footer links.",
+    "You have to recognize a vague label before you can leave.",
+    "A clearly named unsubscribe action stops the messages directly.",
+  ),
+  download: pattern(
+    "download",
+    "Misdirection",
+    "Named destination",
+    "The biggest download button points to a bundle.",
+    "A familiar verb can draw attention away from the file name.",
+    "The button states the file type and name, so you can check the destination before choosing.",
+  ),
+  trial: pattern(
+    "trial",
+    "Quiet renewal",
+    "Upfront renewal",
+    "The large zero describes only the introductory period.",
+    "A recurring fee in smaller type is easier to overlook.",
+    "The amount, renewal date and cancellation terms appear together before you decide.",
+  ),
+  prompts: pattern(
+    "prompts",
+    "Repeated requests",
+    "Respecting refusal",
+    "A refusal triggers another pitch.",
+    "Saying yes becomes the shortest way to dismiss the prompts.",
+    "Declining ends the conversation. You can come back if you change your mind.",
+  ),
+  password: pattern(
+    "password",
+    "Changing rules",
+    "Live requirements",
+    "One hint asks for a symbol. Another rejects symbols.",
+    "Contradictory instructions turn a simple task into guesswork.",
+    "The list updates as you build a fictional example. These are practice rules for the exercise.",
+    2,
+  ),
+
   hero: pattern(
     "intro",
     "Visual hierarchy",
@@ -172,3 +214,54 @@ export const phrases = [
     "You can decline the offer without explaining how you feel about it.",
   ],
 ];
+
+export const topics = {
+  hero: "Notification choices",
+  cookies: "Cookie consent",
+  choice: "Recommendations",
+  download: "Download buttons",
+  pricing: "Hidden costs",
+  urgency: "Urgency & scarcity",
+  trial: "Free trials",
+  prefs: "Privacy defaults",
+  words: "Persuasive language",
+  prompts: "Repeated prompts",
+  cancel: "Cancellation",
+  form: "Form errors",
+  password: "Password rules",
+  access: "Accessibility",
+  news: "Newsletters",
+  unsubscribe: "Unsubscribe",
+};
+export type Topic = keyof typeof topics;
+export const comparisons: Record<Topic, string> = {
+  hero: "DARK makes refusal sound like a loss. LIGHT makes either answer equally easy to choose.",
+  cookies:
+    "DARK puts refusal behind preferences. LIGHT gives it the same one-tap route as acceptance.",
+  choice:
+    "DARK starts with a suggestion already selected. LIGHT waits for an explicit answer.",
+  download:
+    "DARK uses the largest button for an unrelated bundle. LIGHT names the file you came for.",
+  pricing:
+    "DARK anchors you at $79 and adds $16 in required fees later. LIGHT starts at $95, with extras off.",
+  urgency:
+    "The same 48 seats are available in both versions. Only DARK invents a deadline and a crowd.",
+  trial:
+    "The terms are identical. DARK draws your eye to $0. LIGHT puts the renewal amount beside the decision.",
+  prefs:
+    "DARK combines permissions and reverses one switch. LIGHT keeps each permission separate and off by default.",
+  words:
+    "DARK asks you to endorse a feeling. LIGHT names the action without judging your decision.",
+  prompts:
+    "DARK treats a refusal as another opportunity to ask. LIGHT stops after the first answer.",
+  cancel:
+    "DARK adds account menus and a retention offer. LIGHT takes you straight to confirmation.",
+  form: "DARK asks for five fields and a second confirmation. LIGHT uses two labeled fields with specific fixes.",
+  password:
+    "DARK gives conflicting hints after submission. LIGHT shows the actual rules while you build.",
+  access:
+    "DARK relies on a small icon and a colored dot. LIGHT adds a label, a larger target and a written status.",
+  news: "DARK bundles invitations with essays. LIGHT leaves the second subscription up to you.",
+  unsubscribe:
+    "DARK hides the exit under email preferences. LIGHT lets you leave from the message itself.",
+};

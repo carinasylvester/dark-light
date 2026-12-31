@@ -48,3 +48,29 @@ it("resets just one demo or the whole session", () => {
   set(initial());
   expect(useStore.getState()).toEqual(initial());
 });
+import { record, decisionCount, replay } from "./store";
+it("counts committed outcomes separately and forgets a reset example", () => {
+  set(initial());
+  record("cookies", { insight: "", decision: "Yes" });
+  record("cookies", { insight: "", decision: "No" });
+  record("access", { insight: "" });
+  expect(decisionCount(useStore.getState().history)).toBe(1);
+  set({ mode: "light" });
+  expect(decisionCount(useStore.getState().history)).toBe(1);
+  record("cookies", { insight: "", decision: "Yes" });
+  expect(decisionCount(useStore.getState().history)).toBe(2);
+  reset("cookies");
+  expect(decisionCount(useStore.getState().history)).toBe(0);
+  set(initial());
+});
+it("preserves partial input when comparing and retains the receipt when replaying", () => {
+  set(initial());
+  set({ pricing: { step: 1, values: { Protection: true }, paid: null } });
+  expect(replay("pricing", useStore.getState())).toEqual({});
+  set({ pricing: { step: 3, paid: 104, values: { Protection: true } } });
+  record("pricing", { decision: "$104", extra: 9, insight: "" });
+  set((s) => replay("pricing", s));
+  expect(useStore.getState().pricing.step).toBe(0);
+  expect(useStore.getState().history.pricing.dark?.extra).toBe(9);
+  set(initial());
+});

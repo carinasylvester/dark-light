@@ -214,3 +214,110 @@ for (const width of [375, 1280])
       await expect(p.locator("#urgency .result")).toBeInViewport();
     },
   );
+test("Explore jumps to examples, highlights changes, and downloads a checklist", async ({
+  page: p,
+}) => {
+  await p.getByRole("button", { name: "Explore" }).click();
+  await p.getByRole("link", { name: "Free trials" }).click();
+  await expect(p.locator("#trial")).toBeInViewport();
+  await expect(p.locator("dialog")).toHaveCount(0);
+  await expect(p.locator(".reading-progress")).not.toHaveCSS(
+    "transform",
+    "matrix(0, 0, 0, 1, 0, 0)",
+  );
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await flip(p);
+  await expect
+    .poll(() =>
+      p
+        .locator("#trial .primary")
+        .evaluate((el) =>
+          el
+            .getAnimations()
+            .some(
+              (a) =>
+                a instanceof Animation &&
+                a.effect instanceof KeyframeEffect &&
+                a.effect.getKeyframes().some((f) => f.outlineOffset),
+            ),
+        ),
+    )
+    .toBe(true);
+  await p.getByRole("button", { name: "Explore" }).click();
+  await p.getByRole("link", { name: "Takeaway checklist" }).click();
+  await expect(p.locator("#checklist .takeaway")).toBeVisible();
+  const [file] = await Promise.all([
+    p.waitForEvent("download"),
+    p.locator("#checklist a").click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("dark-light-checklist.txt");
+  await p.emulateMedia({ media: "print" });
+  await expect(p.locator("#intro")).toBeHidden();
+  await expect(p.locator(".takeaway strong")).toHaveCount(8);
+});
+test("a comparison needs two attempts, and reset clears personal results", async ({
+  page: p,
+}) => {
+  await btn(p, "cookies", "Accept all");
+  await expect(p.locator("#cookies")).toContainText("5 taps");
+  await btn(p, "cookies", "Try LIGHT");
+  await expect(p.locator("#cookies")).not.toContainText("What changed");
+  await btn(p, "cookies", "Reject optional");
+  await expect(p.locator("#cookies")).toContainText("What changed");
+  await expect(p.locator("#impact")).toContainText("You made 2 decisions");
+  await btn(p, "cookies", "Reset cookies");
+  await expect(p.locator("#impact")).not.toContainText("You made");
+});
+test("new everyday decisions and repeated requests", async ({ page: p }) => {
+  await btn(p, "download", "Download now");
+  await expect(p.locator("#download")).toContainText("a different file");
+  await btn(p, "download", "Try LIGHT");
+  await btn(p, "download", "Download reading guide (PDF)");
+  await expect(p.locator("#download")).toContainText("What changed");
+  await btn(p, "trial", "Start trial");
+  await expect(p.locator("#trial")).toContainText("$12 on May 8");
+  await btn(p, "prompts", "No thanks");
+  await expect(p.locator("#prompts")).toContainText("Reminders are off");
+  await btn(p, "prompts", "Try DARK");
+  for (const label of [
+    "No thanks",
+    "Continue without reminders",
+    "Stop asking",
+  ])
+    await btn(p, "prompts", label);
+  await expect(p.locator("#prompts")).toContainText("three refusals");
+  await btn(p, "unsubscribe", "Email preferences");
+  await btn(p, "unsubscribe", "Unsubscribe from all");
+  await expect(p.locator("#unsubscribe")).toContainText("2 actions");
+  await btn(p, "unsubscribe", "Try LIGHT");
+  await btn(p, "unsubscribe", "Unsubscribe");
+  await expect(p.locator("#unsubscribe")).toContainText("1 action");
+  await expect(p.locator("#impact")).toContainText("You made 7 decisions");
+});
+test("fictional password, live checks, and retained inputs", async ({
+  page: p,
+}) => {
+  for (const piece of ["River", "moon", "42", "Check example"])
+    await btn(p, "password", piece);
+  await expect(p.locator("#password")).toContainText("A symbol is required");
+  await flip(p);
+  await expect(p.locator("#password")).toContainText("Rivermoon42");
+  await btn(p, "password", "!");
+  await btn(p, "password", "Check example");
+  await expect(p.locator("#password")).toContainText("Example accepted");
+  await expect(p.locator("#password")).toContainText("What changed");
+});
+test("saved defaults are distinguished from deliberate choices", async ({
+  page: p,
+}) => {
+  await p.locator("#prefs [role=switch]").first().click();
+  await btn(p, "prefs", "Continue");
+  await expect(p.locator(".impact")).toContainText(
+    "5permissions left on by default",
+  );
+  await btn(p, "pricing", "Choose options");
+  await p.locator("#pricing input").first().uncheck();
+  await btn(p, "pricing", "Review reservation");
+  await btn(p, "pricing", "Confirm simulation");
+  await expect(p.locator(".impact")).toContainText("$15 left preselected");
+});
